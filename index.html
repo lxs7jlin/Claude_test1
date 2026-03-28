@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0f1a;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── LOGIN ── */
+    #login-screen {
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 16px;
+      padding: 48px 40px;
+      width: 340px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    #login-screen h1 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #login-screen p { color: #888; margin-bottom: 32px; font-size: 0.9rem; }
+
+    .input-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: #aaa;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0f0f1a;
+      border: 1px solid #2a2a4a;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    .input-group input:focus { border-color: #a78bfa; }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      color: #fff;
+      margin-top: 8px;
+    }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    .toggle-link {
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: #888;
+    }
+
+    .toggle-link span {
+      color: #a78bfa;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* ── GAME ── */
+    #game-screen { display: none; text-align: center; }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .game-header h2 {
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logout-btn {
+      background: none;
+      border: 1px solid #2a2a4a;
+      color: #aaa;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .logout-btn:hover { border-color: #a78bfa; color: #a78bfa; }
+
+    .mode-selector {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .mode-btn {
+      padding: 8px 20px;
+      border-radius: 20px;
+      border: 1px solid #2a2a4a;
+      background: transparent;
+      color: #aaa;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      border-color: transparent;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .status-bar {
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 10px;
+      padding: 12px 20px;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 300px;
+      margin: 0 auto 24px;
+    }
+
+    .cell {
+      width: 92px;
+      height: 92px;
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 10px;
+      font-size: 2.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, transform 0.1s;
+      user-select: none;
+    }
+
+    .cell:hover:not(.taken) { background: #252540; transform: scale(1.04); }
+    .cell.taken { cursor: default; }
+    .cell.x { color: #a78bfa; }
+    .cell.o { color: #60a5fa; }
+    .cell.win { background: #2a2a4a; box-shadow: 0 0 12px rgba(167,139,250,0.4); }
+
+    .scoreboard {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .score-card {
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 10px;
+      padding: 10px 20px;
+      min-width: 80px;
+    }
+
+    .score-card .label { font-size: 0.7rem; color: #888; text-transform: uppercase; letter-spacing: 0.05em; }
+    .score-card .value { font-size: 1.6rem; font-weight: 700; margin-top: 2px; }
+    .score-card.x-card .value { color: #a78bfa; }
+    .score-card.o-card .value { color: #60a5fa; }
+    .score-card.draw-card .value { color: #94a3b8; }
+
+    .btn-secondary {
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      color: #e2e8f0;
+      width: auto;
+      padding: 10px 28px;
+    }
+
+    .btn-secondary:hover { border-color: #a78bfa; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <h1>Tic Tac Toe</h1>
+  <p id="login-subtitle">Sign in to play</p>
+
+  <div class="input-group">
+    <label>Username</label>
+    <input type="text" id="username" placeholder="Enter username" autocomplete="username">
+  </div>
+
+  <div class="input-group">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Enter password" autocomplete="current-password">
+  </div>
+
+  <div id="error-msg" class="error-msg"></div>
+  <button class="btn btn-primary" id="auth-btn">Sign In</button>
+  <div class="toggle-link">
+    <span id="toggle-text">Don't have an account? <span id="toggle-link">Register</span></span>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen">
+  <div class="game-header">
+    <h2 id="welcome-msg">Welcome!</h2>
+    <button class="logout-btn" onclick="logout()">Log out</button>
+  </div>
+
+  <div class="mode-selector">
+    <button class="mode-btn active" id="btn-pvp" onclick="setMode('pvp')">2 Players</button>
+    <button class="mode-btn" id="btn-cpu" onclick="setMode('cpu')">vs Computer</button>
+  </div>
+
+  <div class="status-bar" id="status">X's turn</div>
+
+  <div class="board" id="board">
+    <div class="cell" onclick="cellClick(0)"></div>
+    <div class="cell" onclick="cellClick(1)"></div>
+    <div class="cell" onclick="cellClick(2)"></div>
+    <div class="cell" onclick="cellClick(3)"></div>
+    <div class="cell" onclick="cellClick(4)"></div>
+    <div class="cell" onclick="cellClick(5)"></div>
+    <div class="cell" onclick="cellClick(6)"></div>
+    <div class="cell" onclick="cellClick(7)"></div>
+    <div class="cell" onclick="cellClick(8)"></div>
+  </div>
+
+  <div class="scoreboard">
+    <div class="score-card x-card">
+      <div class="label" id="x-label">X</div>
+      <div class="value" id="score-x">0</div>
+    </div>
+    <div class="score-card draw-card">
+      <div class="label">Draw</div>
+      <div class="value" id="score-draw">0</div>
+    </div>
+    <div class="score-card o-card">
+      <div class="label" id="o-label">O</div>
+      <div class="value" id="score-o">0</div>
+    </div>
+  </div>
+
+  <button class="btn btn-secondary" onclick="resetBoard()">New Game</button>
+</div>
+
+<script>
+  // ── Storage helpers ──
+  const getUsers = () => JSON.parse(localStorage.getItem('ttt_users') || '{}');
+  const saveUsers = u => localStorage.setItem('ttt_users', JSON.stringify(u));
+  const getSession = () => localStorage.getItem('ttt_session');
+  const setSession = u => localStorage.setItem('ttt_session', u);
+  const clearSession = () => localStorage.removeItem('ttt_session');
+
+  // ── Auth ──
+  let isRegister = false;
+
+  document.getElementById('toggle-link').addEventListener('click', () => {
+    isRegister = !isRegister;
+    document.getElementById('login-subtitle').textContent = isRegister ? 'Create an account' : 'Sign in to play';
+    document.getElementById('auth-btn').textContent = isRegister ? 'Register' : 'Sign In';
+    document.getElementById('toggle-link').textContent = isRegister ? 'Login' : 'Register';
+    document.getElementById('toggle-text').childNodes[0].textContent = isRegister
+      ? 'Already have an account? ' : "Don't have an account? ";
+    document.getElementById('error-msg').textContent = '';
+  });
+
+  document.getElementById('auth-btn').addEventListener('click', handleAuth);
+  document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') handleAuth(); });
+  document.getElementById('username').addEventListener('keydown', e => { if (e.key === 'Enter') handleAuth(); });
+
+  function handleAuth() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const err = document.getElementById('error-msg');
+
+    if (!username || !password) { err.textContent = 'Please fill in all fields.'; return; }
+
+    const users = getUsers();
+
+    if (isRegister) {
+      if (users[username]) { err.textContent = 'Username already taken.'; return; }
+      users[username] = password;
+      saveUsers(users);
+      err.style.color = '#34d399';
+      err.textContent = 'Account created! Signing in...';
+      setTimeout(() => startGame(username), 700);
+    } else {
+      if (!users[username] || users[username] !== password) {
+        err.style.color = '#f87171';
+        err.textContent = 'Invalid username or password.';
+        return;
+      }
+      startGame(username);
+    }
+  }
+
+  function startGame(username) {
+    setSession(username);
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'block';
+    document.getElementById('welcome-msg').textContent = `Hey, ${username}!`;
+    document.getElementById('x-label').textContent = username;
+    resetAll();
+  }
+
+  function logout() {
+    clearSession();
+    document.getElementById('login-screen').style.display = 'block';
+    document.getElementById('game-screen').style.display = 'none';
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('error-msg').textContent = '';
+    document.getElementById('error-msg').style.color = '#f87171';
+  }
+
+  // Auto-login if session exists
+  window.addEventListener('DOMContentLoaded', () => {
+    const s = getSession();
+    if (s && getUsers()[s]) startGame(s);
+  });
+
+  // ── Game logic ──
+  const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let board, current, gameOver, scores, mode;
+
+  function resetAll() {
+    scores = { X: 0, O: 0, D: 0 };
+    mode = 'pvp';
+    updateScoreUI();
+    resetBoard();
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('btn-pvp').classList.toggle('active', m === 'pvp');
+    document.getElementById('btn-cpu').classList.toggle('active', m === 'cpu');
+    const username = getSession();
+    document.getElementById('o-label').textContent = m === 'cpu' ? 'Computer' : 'O';
+    scores = { X: 0, O: 0, D: 0 };
+    updateScoreUI();
+    resetBoard();
+  }
+
+  function resetBoard() {
+    board = Array(9).fill(null);
+    current = 'X';
+    gameOver = false;
+    document.querySelectorAll('.cell').forEach(c => {
+      c.textContent = '';
+      c.className = 'cell';
+    });
+    document.getElementById('status').textContent = `${current === 'X' ? getSession() || 'X' : (mode === 'cpu' ? 'Computer' : 'O')}'s turn`;
+  }
+
+  function cellClick(i) {
+    if (gameOver || board[i]) return;
+    if (mode === 'cpu' && current === 'O') return;
+    makeMove(i, current);
+    if (!gameOver && mode === 'cpu' && current === 'O') {
+      setTimeout(cpuMove, 400);
+    }
+  }
+
+  function makeMove(i, player) {
+    board[i] = player;
+    const cell = document.querySelectorAll('.cell')[i];
+    cell.textContent = player;
+    cell.classList.add('taken', player.toLowerCase());
+
+    const win = checkWin();
+    if (win) {
+      win.forEach(idx => document.querySelectorAll('.cell')[idx].classList.add('win'));
+      const name = player === 'X' ? (getSession() || 'X') : (mode === 'cpu' ? 'Computer' : 'O');
+      document.getElementById('status').textContent = `${name} wins! 🎉`;
+      scores[player]++;
+      updateScoreUI();
+      gameOver = true;
+      return;
+    }
+    if (board.every(Boolean)) {
+      document.getElementById('status').textContent = "It's a draw!";
+      scores.D++;
+      updateScoreUI();
+      gameOver = true;
+      return;
+    }
+    current = current === 'X' ? 'O' : 'X';
+    const nextName = current === 'X' ? (getSession() || 'X') : (mode === 'cpu' ? 'Computer' : 'O');
+    document.getElementById('status').textContent = `${nextName}'s turn`;
+  }
+
+  function checkWin() {
+    for (const [a,b,c] of WINS) {
+      if (board[a] && board[a] === board[b] && board[b] === board[c]) return [a,b,c];
+    }
+    return null;
+  }
+
+  // Minimax AI
+  function cpuMove() {
+    let best = -Infinity, move = -1;
+    for (let i = 0; i < 9; i++) {
+      if (!board[i]) {
+        board[i] = 'O';
+        const score = minimax(board, 0, false);
+        board[i] = null;
+        if (score > best) { best = score; move = i; }
+      }
+    }
+    if (move !== -1) makeMove(move, 'O');
+  }
+
+  function minimax(b, depth, isMax) {
+    const winner = checkWinBoard(b);
+    if (winner === 'O') return 10 - depth;
+    if (winner === 'X') return depth - 10;
+    if (b.every(Boolean)) return 0;
+    let best = isMax ? -Infinity : Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (!b[i]) {
+        b[i] = isMax ? 'O' : 'X';
+        const s = minimax(b, depth + 1, !isMax);
+        b[i] = null;
+        best = isMax ? Math.max(best, s) : Math.min(best, s);
+      }
+    }
+    return best;
+  }
+
+  function checkWinBoard(b) {
+    for (const [a,c,d] of WINS) {
+      if (b[a] && b[a] === b[c] && b[c] === b[d]) return b[a];
+    }
+    return null;
+  }
+
+  function updateScoreUI() {
+    document.getElementById('score-x').textContent = scores.X;
+    document.getElementById('score-o').textContent = scores.O;
+    document.getElementById('score-draw').textContent = scores.D;
+  }
+</script>
+</body>
+</html>
